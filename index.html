@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f4">
+<meta name="description" content="Voir π apparaître en additionnant les volumes de tétraèdres qui remplissent une sphère.">
+<title>π par les tétraèdres</title>
+<style>
+:root{color-scheme:light;--background:#f7f7f4;--surface:#fff;--text:#20211f;--muted:#777970;--accent:#62775d;--accent-dark:#4e624a;--line:#e8e9e2;--soft:#eef1e9;--warm:#c8875a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.topbar{min-height:76px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:650;letter-spacing:-.3px}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--accent);font-family:Georgia,serif;font-size:23px}
+.version,.eyebrow,.label{font-size:10px;font-weight:700;letter-spacing:1.5px}
+.version{color:var(--muted);letter-spacing:1px}
+main{width:min(100% - 40px,760px);margin:0 auto}
+.hero{padding:64px 0 30px;text-align:center}
+.eyebrow{color:var(--accent)}
+h1{margin:17px 0 12px;font-size:clamp(34px,7vw,54px);line-height:1.08;letter-spacing:-2.6px;font-weight:650}
+.accent{color:var(--accent)}
+.intro{max-width:500px;margin:0 auto;color:var(--muted);font-size:15px;line-height:1.8}
+.card{margin:30px auto 0;padding:24px 20px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 14px 40px rgb(25 30 20 / 4%)}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+canvas{width:100%;aspect-ratio:1;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.label{color:var(--muted)}
+.pi{font-family:Georgia,"Times New Roman",serif;font-size:56px;color:var(--accent);line-height:1.1;margin:8px 0 2px}
+.estimate{font-size:clamp(20px,3.6vw,27px);font-weight:550;letter-spacing:-.6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.estimate .ok{color:var(--accent)}
+.estimate .ko{color:#b9bbb2}
+.facts{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.controls{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.controls input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:11px;background:var(--accent);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background 160ms ease,transform 160ms ease}
+button:hover{background:var(--accent-dark)}button:active{transform:scale(.98)}
+button.ghost{background:var(--soft);color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid #aabca4;outline-offset:3px}
+.lvl{font-size:13px;color:var(--muted);min-width:70px}
+.section{padding:40px 0 10px}
+.section h2{margin:0 0 12px;font-size:22px;letter-spacing:-.7px}
+.section p{color:var(--muted);font-size:14px;line-height:1.75}
+.steps{display:grid;gap:12px;margin:20px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:16px;align-items:flex-start;padding:18px;border-radius:16px;background:var(--soft);font-size:14px;line-height:1.65}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:var(--surface);color:var(--accent);font-family:Georgia,serif;font-size:18px}
+.steps b{display:block;margin-bottom:2px}
+.steps span{color:var(--muted)}
+.formula{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0;padding:22px;border:1px solid var(--line);border-radius:15px;background:var(--surface);font-family:Georgia,"Times New Roman",serif;font-size:25px;flex-wrap:wrap}
+.fraction{display:inline-flex;flex-direction:column;text-align:center;line-height:1.45}
+.fraction span:first-child{padding:0 8px 4px;border-bottom:1px solid currentColor}
+.fraction span:last-child{padding-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-size:10px;letter-spacing:1px;color:var(--muted);text-align:right;font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+tr.current td{background:var(--soft)}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle}
+.note{margin-top:16px;padding:16px 18px;border-left:3px solid var(--warm);background:var(--surface);border-radius:0 12px 12px 0;font-size:13.5px;line-height:1.7;color:var(--text)}
+footer{display:flex;justify-content:space-between;gap:16px;margin-top:50px;padding:24px 7%;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+@media (max-width:640px){.stage{grid-template-columns:1fr}.topbar{min-height:65px;padding:0 20px}.hero{padding-top:48px}footer{padding:20px;font-size:11px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">π</span><span>π par les tétraèdres</span></div>
+  <span class="version">DÉMO · GÉOMÉTRIE</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">MATHÉMATIQUES · GÉOMÉTRIE</p>
+    <h1>Trouver π avec des tétraèdres<span class="accent">.</span></h1>
+    <p class="intro">
+      On remplit une boule de petites pyramides, on additionne leurs volumes,
+      et π apparaît, chiffre après chiffre. Sans série, sans trigonométrie.
+    </p>
+  </section>
+
+  <article class="card" aria-label="Démonstration interactive">
+    <div class="stage">
+      <canvas id="view" width="640" height="640" aria-label="Sphère facettée qui tourne ; un tétraèdre est mis en évidence"></canvas>
+      <div>
+        <div class="label">ESTIMATION DE π</div>
+        <div class="pi">π ≈</div>
+        <output id="estimate" class="estimate" aria-live="polite">…</output>
+        <dl class="facts">
+          <dt>Tétraèdres</dt><dd id="f-tets">…</dd>
+          <dt>Volume additionné</dt><dd id="f-vol">…</dd>
+          <dt>Écart avec π</dt><dd id="f-err">…</dd>
+          <dt>Chiffres justes</dt><dd id="f-dig">…</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="lvl" id="lvl-label">Niveau 0</span>
+      <input id="level" type="range" min="0" max="7" step="1" value="0" aria-label="Niveau de subdivision">
+      <button id="play" type="button">▶ Affiner pas à pas</button>
+      <button id="spin" class="ghost" type="button">Pause rotation</button>
+    </div>
+  </article>
+
+  <section class="section">
+    <h2>Comment ça marche</h2>
+    <ol class="steps">
+      <li><div><b>Partir de l’icosaèdre</b><span>Ses 12 sommets s’écrivent avec le nombre d’or φ : (0, ±1, ±φ) et leurs permutations. Aucun cosinus, aucun π.</span></div></li>
+      <li><div><b>Découper chaque face en quatre</b><span>On prend le milieu de chaque arête et on le repousse sur la sphère (on divise par sa longueur). Chaque niveau multiplie le nombre de faces par 4.</span></div></li>
+      <li><div><b>Relier chaque face au centre</b><span>Chaque triangle de surface forme, avec le centre, un tétraèdre. Son volume se calcule exactement : un sixième d’un déterminant.</span></div></li>
+      <li><div><b>Additionner, puis diviser</b><span>La somme approche le volume de la boule, V = 4/3 · π · r³. Il ne reste qu’à isoler π.</span></div></li>
+    </ol>
+    <div class="formula" aria-label="pi environ égal à trois V sur quatre r au cube">
+      <span>π ≈</span>
+      <span class="fraction"><span>3 · V<sub>tétraèdres</sub></span><span>4 · r³</span></span>
+    </div>
+    <p>
+      Les tétraèdres sont tous à l’intérieur de la boule : la somme reste toujours
+      un peu en dessous du vrai volume, et l’estimation approche π par en dessous.
+      À chaque niveau, l’écart est divisé par environ quatre : il faut un peu moins de deux niveaux de plus (une dizaine de fois plus de tétraèdres) pour gagner un chiffre juste.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>La convergence, niveau par niveau</h2>
+    <table>
+      <thead><tr><th>NIVEAU</th><th>TÉTRAÈDRES</th><th>π ESTIMÉ</th><th>ÉCART</th><th>CHIFFRES JUSTES</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="note">
+      <b>Pourquoi ce n’est pas de la triche.</b> Transformer un volume en π n’est
+      qu’une division : si l’on donnait le volume exact 4/3·π·r³, on « retrouverait »
+      π sans avoir rien calculé. Ici, chaque volume est vraiment la somme des tétraèdres
+      construits dans votre navigateur, et la page refuse tout volume qui coïncide avec
+      la valeur exacte à 10<sup>−12</sup> près.
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>π par les tétraèdres</span>
+  <span>Simplement, la géométrie.</span>
+</footer>
+
+<script>
+"use strict";
+// ---------- Géométrie : icosphère sans trigonométrie ----------
+const PHI = (1 + Math.sqrt(5)) / 2;
+const MAX_LEVEL = 7;
+const R = 1;
+
+function norm(v) { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l * R, v[1] / l * R, v[2] / l * R]; }
+function mid(a, b) { return norm([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); }
+
+function icosahedron() {
+  const v = [[-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
+             [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
+             [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]].map(norm);
+  const f = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+             [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  return f.map(t => [v[t[0]], v[t[1]], v[t[2]]]);
+}
+
+function subdivide(tris) {
+  const out = new Array(tris.length * 4);
+  let k = 0;
+  for (const [a, b, c] of tris) {
+    const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+    out[k++] = [a, ab, ca]; out[k++] = [b, bc, ab]; out[k++] = [c, ca, bc]; out[k++] = [ab, bc, ca];
+  }
+  return out;
+}
+
+// Volume du tétraèdre (centre, a, b, c) = |det(a, b, c)| / 6
+function tetVolume(a, b, c) {
+  return Math.abs(a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+}
+
+function piFromVolume(V, r) {
+  const exact = 4 / 3 * Math.PI * r ** 3;   // sert UNIQUEMENT au contrôle anti-triche
+  if (Math.abs(V - exact) / exact < 1e-12) throw new Error("Volume analytique refusé : résultat circulaire.");
+  return 3 * V / (4 * r ** 3);
+}
+
+const levels = [];
+let tris = icosahedron();
+for (let n = 0; n <= MAX_LEVEL; n++) {
+  if (n > 0) tris = subdivide(tris);
+  let V = 0;
+  for (const [a, b, c] of tris) V += tetVolume(a, b, c);
+  const pi = piFromVolume(V, R);
+  const err = Math.PI - pi;
+  levels.push({ n, count: tris.length, V, pi, err, digits: -Math.log10(Math.abs(err) / Math.PI), tris: n <= 4 ? tris : null });
+}
+
+// ---------- Affichage des chiffres ----------
+const $ = id => document.getElementById(id);
+const fmtInt = x => x.toLocaleString("fr-FR");
+const SUP = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function fmtExp(x, d) { const [m, e] = Math.abs(x).toExponential(d).split("e"); return m.replace(".", ",") + " × 10" + String(+e).replace(/./g, ch => SUP[ch]); }
+const PI_STR = Math.PI.toFixed(12);
+
+function coloredEstimate(pi) {
+  const s = pi.toFixed(12);
+  let i = 0; while (i < s.length && s[i] === PI_STR[i]) i++;
+  return `<span class="ok">${s.slice(0, i)}</span><span class="ko">${s.slice(i)}</span>`;
+}
+
+function renderTable(cur) {
+  const maxD = levels[levels.length - 1].digits;
+  $("rows").innerHTML = levels.map(L => `
+    <tr class="${L.n === cur ? "current" : ""}">
+      <td>${L.n}</td><td>${fmtInt(L.count)}</td><td>${L.pi.toFixed(8).replace(".", ",")}</td>
+      <td>${fmtExp(L.err, 1)}</td>
+      <td><span class="bar" style="width:${Math.max(4, 70 * L.digits / maxD)}px"></span> ${L.digits.toFixed(1).replace(".", ",")}</td>
+    </tr>`).join("");
+}
+
+let level = 0;
+function setLevel(n) {
+  level = n;
+  const L = levels[n];
+  $("level").value = n;
+  $("lvl-label").textContent = "Niveau " + n;
+  $("estimate").innerHTML = coloredEstimate(L.pi);
+  $("f-tets").textContent = fmtInt(L.count);
+  $("f-vol").textContent = L.V.toFixed(10).replace(".", ",");
+  $("f-err").textContent = fmtExp(L.err, 2);
+  $("f-dig").textContent = L.digits.toFixed(1).replace(".", ",");
+  renderTable(n);
+  pickTet();
+}
+
+// ---------- Rendu 3D (canvas, algorithme du peintre) ----------
+const cv = $("view"), ctx = cv.getContext("2d");
+let ax = -0.35, ay = 0.4, spinning = true, hi = 0;
+const light = norm([-0.5, 0.7, 0.9]);
+
+// choisit le tétraèdre dont la face est la plus tournée vers nous (légèrement en haut à gauche)
+function pickTet() {
+  const t = levels[Math.min(level, 4)].tris, target = norm([-0.35, 0.3, 1]);
+  let best = -2;
+  t.forEach((f, i) => { const m = rot(norm([f[0][0]+f[1][0]+f[2][0], f[0][1]+f[1][1]+f[2][1], f[0][2]+f[1][2]+f[2][2]]));
+    const d = m[0]*target[0] + m[1]*target[1] + m[2]*target[2]; if (d > best) { best = d; hi = i; } });
+}
+
+function rot(p) {
+  const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+  const x = p[0] * cy + p[2] * sy, z0 = -p[0] * sy + p[2] * cy;
+  return [x, p[1] * cx - z0 * sx, p[1] * sx + z0 * cx];
+}
+
+function draw() {
+  const W = cv.width, s = W * 0.4, c = W / 2;
+  ctx.clearRect(0, 0, W, W);
+  const L = levels[Math.min(level, 4)];
+  const P = p => [c + p[0] * s, c - p[1] * s];
+
+  // ombre douce
+  const g = ctx.createRadialGradient(c, c + s * 1.05, 2, c, c + s * 1.05, s * 0.9);
+  g.addColorStop(0, "rgba(25,30,20,.10)"); g.addColorStop(1, "rgba(25,30,20,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c, c + s * 1.05, s * 0.9, s * 0.15, 0, 0, 7); ctx.fill();
+
+  const faces = [];
+  for (let i = 0; i < L.tris.length; i++) {
+    const [a, b, d] = L.tris[i].map(rot);
+    const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v = [d[0]-a[0], d[1]-a[1], d[2]-a[2]];
+    const nz = u[0]*v[1] - u[1]*v[0];
+    faces.push({ a, b, d, z: (a[2]+b[2]+d[2]) / 3, nz, i });
+  }
+  faces.sort((p, q) => p.z - q.z);
+  const lw = Math.max(0.4, 2.2 - level * 0.45);
+
+  for (const f of faces) {
+    if (f.nz <= 0) continue;                           // face arrière
+    const n = norm([(f.a[0]+f.b[0]+f.d[0]), (f.a[1]+f.b[1]+f.d[1]), (f.a[2]+f.b[2]+f.d[2])]);
+    const k = Math.max(0, n[0]*light[0] + n[1]*light[1] + n[2]*light[2]);
+    const isHi = f.i === hi;
+    const base = isHi ? [200, 135, 90] : [98, 119, 93];
+    const t = 0.55 + 0.45 * k;
+    ctx.fillStyle = `rgb(${base.map((x, j) => Math.round(x * t + (isHi ? 40 : [232,236,226][j]) * (1 - t) * 0.6)).join(",")})`;
+    ctx.beginPath();
+    ctx.moveTo(...P(f.a)); ctx.lineTo(...P(f.b)); ctx.lineTo(...P(f.d)); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = lw; ctx.stroke();
+  }
+
+  // le tétraèdre mis en évidence : arêtes vers le centre
+  const h = faces.find(f => f.i === hi);
+  if (h) {
+    ctx.save();
+    ctx.fillStyle = "rgba(200,135,90,.22)";
+    for (const [p, q] of [[h.a, h.b], [h.b, h.d], [h.d, h.a]]) { ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(...P(p)); ctx.lineTo(...P(q)); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = "#b0683a"; ctx.lineWidth = 2.4; ctx.setLineDash([7, 5]);
+    for (const p of [h.a, h.b, h.d]) { ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(...P(p)); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(...P(h.a)); ctx.lineTo(...P(h.b)); ctx.lineTo(...P(h.d)); ctx.closePath(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#c8875a"; ctx.beginPath(); ctx.arc(c, c, 4.5, 0, 7); ctx.fill();
+  }
+
+  if (level > 4) {
+    ctx.fillStyle = "rgba(119,121,112,.9)"; ctx.font = "600 22px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`affichage : niveau 4 · calcul : ${fmtInt(levels[level].count)} tétraèdres`, c, W - 18);
+  }
+}
+
+function loop() {
+  if (spinning && !dragging) ay += 0.004;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// glisser pour tourner
+let dragging = false, lx = 0, ly = 0;
+cv.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  ay += (e.clientX - lx) * 0.01; ax += (e.clientY - ly) * 0.01;
+  ax = Math.max(-1.5, Math.min(1.5, ax)); lx = e.clientX; ly = e.clientY;
+});
+cv.addEventListener("pointerup", () => { dragging = false; });
+
+$("level").addEventListener("input", e => { stopPlay(); setLevel(+e.target.value); });
+$("spin").addEventListener("click", () => { spinning = !spinning; $("spin").textContent = spinning ? "Pause rotation" : "Reprendre rotation"; });
+
+let timer = null;
+function stopPlay() { clearInterval(timer); timer = null; $("play").textContent = "▶ Affiner pas à pas"; }
+$("play").addEventListener("click", () => {
+  if (timer) return stopPlay();
+  if (level >= MAX_LEVEL) setLevel(0);
+  $("play").textContent = "■ Arrêter";
+  timer = setInterval(() => { if (level >= MAX_LEVEL) return stopPlay(); setLevel(level + 1); }, 1400);
+});
+
+setLevel(0);
+loop();
+</script>
+</body>
+</html>
